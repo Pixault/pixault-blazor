@@ -1,5 +1,11 @@
 # Pixault.Blazor — Release Notes
 
+## 1.10.0 — 2026-12-17
+- `PixaultImageDetail` adds download, save-rendered-copy, and server-enforced
+  locked-preset actions.
+- The rendition editor now exposes blur and watermark controls in addition to
+  size, fit, quality, and format.
+
 ## 1.9.0 — 2026-12-17
 - `PixaultImageDetail` now includes a live, non-destructive resize and crop workspace.
 - One-click **Square crop** and **Square with padding** presets make 1:1 output

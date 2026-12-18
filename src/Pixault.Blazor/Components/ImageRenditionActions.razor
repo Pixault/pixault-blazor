@@ -1,0 +1,40 @@
+@namespace Pixault.Blazor
+@using Pixault.Client
+
+<div class="pxlt-rendition-actions">
+    <a class="rz-button rz-button-md rz-variant-filled rz-light" href="@DownloadUrl" download>
+        <RadzenIcon Icon="download" />
+        <span>Download</span>
+    </a>
+    <RadzenButton Text="Save as image copy"
+                  Icon="content_copy"
+                  ButtonStyle="ButtonStyle.Primary"
+                  Size="ButtonSize.Small"
+                  IsBusy="@SavingCopy"
+                  Click="@(async _ => await SaveCopy.InvokeAsync())" />
+    <RadzenButton Text="Save locked preset"
+                  Icon="lock"
+                  ButtonStyle="ButtonStyle.Secondary"
+                  Size="ButtonSize.Small"
+                  IsBusy="@SavingLock"
+                  Click="@(async _ => await SaveLock.InvokeAsync())" />
+    @if (IsLocked)
+    {
+        <RadzenButton Text="Remove lock"
+                      Icon="lock_open"
+                      ButtonStyle="ButtonStyle.Light"
+                      Size="ButtonSize.Small"
+                      IsBusy="@SavingLock"
+                      Click="@(async _ => await ClearLock.InvokeAsync())" />
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string DownloadUrl { get; set; } = "";
+    [Parameter] public bool SavingCopy { get; set; }
+    [Parameter] public bool SavingLock { get; set; }
+    [Parameter] public bool IsLocked { get; set; }
+    [Parameter] public EventCallback SaveCopy { get; set; }
+    [Parameter] public EventCallback SaveLock { get; set; }
+    [Parameter] public EventCallback ClearLock { get; set; }
+}

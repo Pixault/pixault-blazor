@@ -155,6 +155,14 @@
                 </div>
                 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.5rem; margin-bottom: 0.75rem;">
                     <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+                        <label style="font-size: 0.6875rem; font-weight: 500; color: #6b7280; text-transform: uppercase; letter-spacing: 0.03em;">Saved template</label>
+                        <RadzenDropDown TValue="string" @bind-Value="_urlTransform"
+                                        Data="@_availableTransforms"
+                                        TextProperty="Name" ValueProperty="Name"
+                                        AllowClear="true" Placeholder="None"
+                                        Style="width: 100%;" />
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 0.25rem;">
                         <label style="font-size: 0.6875rem; font-weight: 500; color: #6b7280; text-transform: uppercase; letter-spacing: 0.03em;">Width</label>
                         <RadzenNumeric TValue="int?" @bind-Value="_urlWidth" Min="1" Max="4096" Placeholder="auto" Style="width: 100%;" />
                     </div>
@@ -175,6 +183,20 @@
                         <label style="font-size: 0.6875rem; font-weight: 500; color: #6b7280; text-transform: uppercase; letter-spacing: 0.03em;">Format</label>
                         <RadzenDropDown TValue="string" @bind-Value="_urlFormat" Style="width: 100%;"
                                         Data="@_formatOptions" TextProperty="Text" ValueProperty="Value" />
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+                        <label style="font-size: 0.6875rem; font-weight: 500; color: #6b7280; text-transform: uppercase; letter-spacing: 0.03em;">Blur</label>
+                        <RadzenNumeric TValue="int?" @bind-Value="_urlBlur" Min="1" Max="100" Placeholder="none" Style="width: 100%;" />
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+                        <label style="font-size: 0.6875rem; font-weight: 500; color: #6b7280; text-transform: uppercase; letter-spacing: 0.03em;">Watermark</label>
+                        <RadzenTextBox @bind-Value="_urlWatermark" Placeholder="watermark id" Style="width: 100%;" />
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+                        <label style="font-size: 0.6875rem; font-weight: 500; color: #6b7280; text-transform: uppercase; letter-spacing: 0.03em;">Watermark position</label>
+                        <RadzenDropDown TValue="string" @bind-Value="_urlWatermarkPosition" Style="width: 100%;"
+                                        Data="@_watermarkPositionOptions" TextProperty="Text" ValueProperty="Value"
+                                        Disabled="@(string.IsNullOrWhiteSpace(_urlWatermark))" />
                     </div>
                 </div>
                 <div style="display: grid; grid-template-columns: minmax(180px, 0.8fr) minmax(0, 1.2fr); gap: 0.875rem; align-items: start; margin-bottom: 0.75rem;">
@@ -199,6 +221,19 @@
                                   Size="ButtonSize.ExtraSmall"
                                   title="Copy URL"
                                   Click="@(args => CopyToClipboard(GeneratedUrl))" />
+                </div>
+                <div style="margin-top: 0.875rem; display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; flex-wrap: wrap;">
+                    <ImageRenditionActions DownloadUrl="@DownloadUrl"
+                                           SavingCopy="@_savingCopy"
+                                           SavingLock="@_savingLock"
+                                           IsLocked="@IsDeliveryLocked"
+                                           SaveCopy="SaveRenderedCopyAsync"
+                                           SaveLock="SaveLockedPresetAsync"
+                                           ClearLock="ClearDeliveryLockAsync" />
+                    @if (_renditionMessage is not null)
+                    {
+                        <span style="font-size: 0.75rem; color: #047857;">@_renditionMessage</span>
+                    }
                 </div>
             </div>
         }

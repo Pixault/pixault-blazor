@@ -4,7 +4,7 @@
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
   <ItemGroup>
-    <PackageVersion Include="Pixault.Client" Version="1.6.1" />
+    <PackageVersion Include="Pixault.Client" Version="1.7.0" />
     <PackageVersion Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
     <PackageVersion Include="Radzen.Blazor" Version="11.5.2" />
     <PackageVersion Include="Microsoft.Extensions.Http" Version="10.0.16" />

@@ -21,6 +21,10 @@ public partial class PixaultImageDetail : ComponentBase
     private int? _urlWidth;
     private int? _urlHeight;
     private int? _urlQuality;
+    private int? _urlBlur;
+    private string? _urlTransform;
+    private string? _urlWatermark;
+    private string _urlWatermarkPosition = "br";
     private FitMode _urlFit = FitMode.Cover;
     private string _urlFormat = "webp";
 
@@ -59,6 +63,7 @@ public partial class PixaultImageDetail : ComponentBase
 
     // EPS state
     private List<DerivedAssetDto>? _derivedAssets;
+    private List<NamedTransformDto> _availableTransforms = [];
     private EpsProcessingStatusDto? _epsStatus;
     private bool _loadingDerived;
     private bool _splitting;
@@ -72,6 +77,20 @@ public partial class PixaultImageDetail : ComponentBase
         new { Text = "PNG", Value = "png" },
         new { Text = "AVIF", Value = "avif" }
     ];
+    private static readonly object[] _watermarkPositionOptions =
+    [
+        new { Text = "Top left", Value = "tl" },
+        new { Text = "Top right", Value = "tr" },
+        new { Text = "Center", Value = "c" },
+        new { Text = "Bottom left", Value = "bl" },
+        new { Text = "Bottom right", Value = "br" },
+        new { Text = "Tile", Value = "tile" }
+    ];
+
+    private bool _savingCopy;
+    private bool _savingLock;
+    private string? _renditionMessage;
+    private bool _deliveryLocked;
 
     private static readonly object[] _fitOptions =
     [
@@ -93,6 +112,7 @@ public partial class PixaultImageDetail : ComponentBase
     private bool IsLandscape => Image is not null && Image.Width > Image.Height;
     private bool IsAnimated => Image?.ContentType is "image/gif";
     private bool IsEps => Image?.IsEps == true;
+    private bool IsDeliveryLocked => _deliveryLocked;
 
     private string PreviewUrl
     {
@@ -132,12 +152,31 @@ public partial class PixaultImageDetail : ComponentBase
         {
             if (Image is null) return "";
             var builder = ImageService.For(Project, Image.PublicId ?? Image.ImageId);
+            if (!string.IsNullOrWhiteSpace(_urlTransform)) builder.Transform(_urlTransform);
             if (_urlWidth.HasValue) builder.Width(_urlWidth.Value);
             if (_urlHeight.HasValue) builder.Height(_urlHeight.Value);
             if (_urlWidth.HasValue || _urlHeight.HasValue) builder.Fit(_urlFit);
             if (_urlQuality.HasValue) builder.Quality(_urlQuality.Value);
+            if (_urlBlur.HasValue) builder.Blur(_urlBlur.Value);
+            if (!string.IsNullOrWhiteSpace(_urlWatermark))
+                builder.Watermark(
+                    _urlWatermark.Trim(),
+                    ParseWatermarkPosition(_urlWatermarkPosition),
+                    30);
             builder.Format(_urlFormat);
             return builder.Build();
+        }
+    }
+
+    private string DownloadUrl
+    {
+        get
+        {
+            if (Image is null) return "";
+            var separator = GeneratedUrl.Contains('?') ? '&' : '?';
+            var fileName = Uri.EscapeDataString(
+                $"{Path.GetFileNameWithoutExtension(Image.OriginalFileName)}.{_urlFormat}");
+            return $"{GeneratedUrl}{separator}download={fileName}";
         }
     }
 
@@ -149,11 +188,17 @@ public partial class PixaultImageDetail : ComponentBase
         _urlWidth = null;
         _urlHeight = null;
         _urlQuality = null;
+        _urlBlur = null;
+        _urlTransform = null;
+        _urlWatermark = null;
+        _urlWatermarkPosition = "br";
         _urlFit = FitMode.Cover;
         _urlFormat = "webp";
         _derivedAssets = null;
         _epsStatus = null;
         _splitting = false;
+        _renditionMessage = null;
+        _deliveryLocked = Image?.Tags?.ContainsKey("__pixault_locked_transform") == true;
     }
 
     private void ApplyPreset(int width, int height, FitMode fit)
@@ -168,11 +213,128 @@ public partial class PixaultImageDetail : ComponentBase
         _urlWidth = null;
         _urlHeight = null;
         _urlQuality = null;
+        _urlTransform = null;
+        _urlBlur = null;
+        _urlWatermark = null;
+        _urlWatermarkPosition = "br";
         _urlFit = FitMode.Cover;
     }
 
+    private string CurrentTransformations
+    {
+        get
+        {
+            var parts = new List<string>();
+            if (!string.IsNullOrWhiteSpace(_urlTransform)) parts.Add($"t_{_urlTransform}");
+            if (_urlWidth.HasValue) parts.Add($"w_{_urlWidth.Value}");
+            if (_urlHeight.HasValue) parts.Add($"h_{_urlHeight.Value}");
+            if (_urlWidth.HasValue || _urlHeight.HasValue)
+                parts.Add($"fit_{_urlFit.ToString().ToLowerInvariant()}");
+            if (_urlQuality.HasValue) parts.Add($"q_{_urlQuality.Value}");
+            if (_urlBlur.HasValue) parts.Add($"blur_{_urlBlur.Value}");
+            if (!string.IsNullOrWhiteSpace(_urlWatermark))
+            {
+                parts.Add($"wm_{_urlWatermark.Trim()}");
+                parts.Add($"wm_pos_{_urlWatermarkPosition}");
+            }
+            return string.Join(',', parts);
+        }
+    }
+
+    private async Task SaveRenderedCopyAsync()
+    {
+        if (Image is null) return;
+        _savingCopy = true;
+        _renditionMessage = null;
+        try
+        {
+            var copy = await Admin.SaveRenditionAsync(
+                Image.ImageId,
+                new RenditionSave
+                {
+                    Transformations = CurrentTransformations,
+                    Format = _urlFormat,
+                    Name = $"{Path.GetFileNameWithoutExtension(Image.OriginalFileName)}-edited",
+                    Folder = Image.Folder,
+                    Lock = true
+                },
+                Project);
+            _renditionMessage = $"Saved {copy.Name ?? copy.OriginalFileName} as a new image.";
+            await OnUpdated.InvokeAsync(copy);
+        }
+        finally
+        {
+            _savingCopy = false;
+        }
+    }
+
+    private async Task SaveLockedPresetAsync()
+    {
+        if (Image is null) return;
+        _savingLock = true;
+        _renditionMessage = null;
+        try
+        {
+            var name = $"lock-{(Image.PublicId ?? Image.ImageId).Replace("_", "").ToLowerInvariant()}";
+            if (name.Length > 32) name = name[..32];
+            await Admin.SaveTransformAsync(
+                name,
+                new NamedTransformSave
+                {
+                    Width = _urlWidth,
+                    Height = _urlHeight,
+                    FitMode = _urlWidth.HasValue || _urlHeight.HasValue
+                        ? _urlFit.ToString()
+                        : null,
+                    Quality = _urlQuality,
+                    Blur = _urlBlur,
+                    WatermarkId = _urlWatermark,
+                    WatermarkPosition = string.IsNullOrWhiteSpace(_urlWatermark)
+                        ? null
+                        : _urlWatermarkPosition,
+                    LockedParameters = ["width", "height", "fitMode", "quality", "blur",
+                        "watermarkId", "watermarkPosition", "watermarkOpacity"]
+                },
+                Project);
+            await Admin.SetDeliveryLockAsync(Image.ImageId, name, Project);
+            _deliveryLocked = true;
+            _renditionMessage = $"Locked this image to {name}. URL overrides and original downloads are blocked.";
+        }
+        finally
+        {
+            _savingLock = false;
+        }
+    }
+
+    private async Task ClearDeliveryLockAsync()
+    {
+        if (Image is null) return;
+        _savingLock = true;
+        try
+        {
+            await Admin.ClearDeliveryLockAsync(Image.ImageId, Project);
+            _deliveryLocked = false;
+            _renditionMessage = "Delivery lock removed. The original and transform overrides are available again.";
+        }
+        finally
+        {
+            _savingLock = false;
+        }
+    }
+
+    private static WmPosition ParseWatermarkPosition(string value) => value switch
+    {
+        "tl" => WmPosition.TopLeft,
+        "tr" => WmPosition.TopRight,
+        "c" => WmPosition.Center,
+        "bl" => WmPosition.BottomLeft,
+        "tile" => WmPosition.Tile,
+        _ => WmPosition.BottomRight
+    };
+
     protected override async Task OnParametersSetAsync()
     {
+        _availableTransforms = await Admin.ListTransformsAsync(project: Project);
         if (Image?.IsEps == true)
         {
             await LoadEpsDataAsync();

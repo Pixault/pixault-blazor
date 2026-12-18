@@ -1,0 +1,10 @@
+.pxlt-rendition-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.pxlt-rendition-actions a {
+    text-decoration: none;
+}
