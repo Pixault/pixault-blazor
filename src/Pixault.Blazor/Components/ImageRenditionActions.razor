@@ -8,12 +8,14 @@
     </a>
     <RadzenButton Text="Save as image copy"
                   Icon="content_copy"
+                  class="pxlt-rendition-action"
                   ButtonStyle="ButtonStyle.Primary"
                   Size="ButtonSize.Small"
                   IsBusy="@SavingCopy"
                   Click="@(async _ => await SaveCopy.InvokeAsync())" />
     <RadzenButton Text="Save locked preset"
                   Icon="lock"
+                  class="pxlt-rendition-action"
                   ButtonStyle="ButtonStyle.Secondary"
                   Size="ButtonSize.Small"
                   IsBusy="@SavingLock"
@@ -22,6 +24,7 @@
     {
         <RadzenButton Text="Remove lock"
                       Icon="lock_open"
+                      class="pxlt-rendition-action"
                       ButtonStyle="ButtonStyle.Light"
                       Size="ButtonSize.Small"
                       IsBusy="@SavingLock"

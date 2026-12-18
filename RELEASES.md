@@ -1,5 +1,9 @@
 # Pixault.Blazor — Release Notes
 
+## 1.10.2 — 2026-12-18
+- Lock, unlock, and save-copy actions now surface failures inline instead of appearing
+  to hang indefinitely when an API call fails.
+
 ## 1.10.0 — 2026-12-17
 - `PixaultImageDetail` adds download, save-rendered-copy, and server-enforced
   locked-preset actions.

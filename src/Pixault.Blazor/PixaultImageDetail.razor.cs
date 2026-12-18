@@ -262,6 +262,10 @@ public partial class PixaultImageDetail : ComponentBase
             _renditionMessage = $"Saved {copy.Name ?? copy.OriginalFileName} as a new image.";
             await OnUpdated.InvokeAsync(copy);
         }
+        catch (Exception ex)
+        {
+            _renditionMessage = $"Could not save image copy: {ex.Message}";
+        }
         finally
         {
             _savingCopy = false;
@@ -300,6 +304,10 @@ public partial class PixaultImageDetail : ComponentBase
             _deliveryLocked = true;
             _renditionMessage = $"Locked this image to {name}. URL overrides and original downloads are blocked.";
         }
+        catch (Exception ex)
+        {
+            _renditionMessage = $"Could not lock image: {ex.Message}";
+        }
         finally
         {
             _savingLock = false;
@@ -315,6 +323,10 @@ public partial class PixaultImageDetail : ComponentBase
             await Admin.ClearDeliveryLockAsync(Image.ImageId, Project);
             _deliveryLocked = false;
             _renditionMessage = "Delivery lock removed. The original and transform overrides are available again.";
+        }
+        catch (Exception ex)
+        {
+            _renditionMessage = $"Could not remove lock: {ex.Message}";
         }
         finally
         {
