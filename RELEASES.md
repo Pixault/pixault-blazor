@@ -6,6 +6,10 @@
 - The rendition editor now exposes blur and watermark controls in addition to
   size, fit, quality, and format.
 
+## 1.10.1 — 2026-12-17
+- Fixed the rendition action row so download, save-copy, and lock controls align
+  cleanly at equal heights, wrap predictably, and stack on narrow screens.
+
 ## 1.9.0 — 2026-12-17
 - `PixaultImageDetail` now includes a live, non-destructive resize and crop workspace.
 - One-click **Square crop** and **Square with padding** presets make 1:1 output
