@@ -21,6 +21,7 @@ public partial class PixaultImageDetail : ComponentBase
     private int? _urlWidth;
     private int? _urlHeight;
     private int? _urlQuality;
+    private FitMode _urlFit = FitMode.Cover;
     private string _urlFormat = "webp";
 
     // Edit state
@@ -72,6 +73,23 @@ public partial class PixaultImageDetail : ComponentBase
         new { Text = "AVIF", Value = "avif" }
     ];
 
+    private static readonly object[] _fitOptions =
+    [
+        new { Text = "Cover — crop", Value = FitMode.Cover },
+        new { Text = "Contain — shrink", Value = FitMode.Contain },
+        new { Text = "Pad — expand canvas", Value = FitMode.Pad },
+        new { Text = "Fill — stretch", Value = FitMode.Fill }
+    ];
+
+    private string _fitDescription => _urlFit switch
+    {
+        FitMode.Cover => "Crop to fill the exact dimensions while preserving aspect ratio.",
+        FitMode.Contain => "Shrink the full image to fit inside the dimensions.",
+        FitMode.Pad => "Keep the full image and expand the canvas with white padding.",
+        FitMode.Fill => "Stretch the image to the exact dimensions.",
+        _ => "Crop to fill the exact dimensions while preserving aspect ratio."
+    };
+
     private bool IsLandscape => Image is not null && Image.Width > Image.Height;
     private bool IsAnimated => Image?.ContentType is "image/gif";
     private bool IsEps => Image?.IsEps == true;
@@ -116,6 +134,7 @@ public partial class PixaultImageDetail : ComponentBase
             var builder = ImageService.For(Project, Image.PublicId ?? Image.ImageId);
             if (_urlWidth.HasValue) builder.Width(_urlWidth.Value);
             if (_urlHeight.HasValue) builder.Height(_urlHeight.Value);
+            if (_urlWidth.HasValue || _urlHeight.HasValue) builder.Fit(_urlFit);
             if (_urlQuality.HasValue) builder.Quality(_urlQuality.Value);
             builder.Format(_urlFormat);
             return builder.Build();
@@ -130,10 +149,26 @@ public partial class PixaultImageDetail : ComponentBase
         _urlWidth = null;
         _urlHeight = null;
         _urlQuality = null;
+        _urlFit = FitMode.Cover;
         _urlFormat = "webp";
         _derivedAssets = null;
         _epsStatus = null;
         _splitting = false;
+    }
+
+    private void ApplyPreset(int width, int height, FitMode fit)
+    {
+        _urlWidth = width;
+        _urlHeight = height;
+        _urlFit = fit;
+    }
+
+    private void ResetResize()
+    {
+        _urlWidth = null;
+        _urlHeight = null;
+        _urlQuality = null;
+        _urlFit = FitMode.Cover;
     }
 
     protected override async Task OnParametersSetAsync()

@@ -137,7 +137,22 @@
         else
         {
             <div style="border: 1px solid #e5e7eb; border-radius: 0.75rem; padding: 1rem; margin-bottom: 1rem;">
-                <h3 style="margin: 0 0 0.75rem 0; font-size: 0.875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: #6b7280;">URL Builder</h3>
+                <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 0.875rem; flex-wrap: wrap;">
+                    <div>
+                        <h3 style="margin: 0; font-size: 0.875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: #6b7280;">Resize &amp; Crop</h3>
+                        <p style="margin: 0.25rem 0 0; color: #64748b; font-size: 0.75rem;">
+                            Preview a delivery variant without modifying the original.
+                        </p>
+                    </div>
+                    <div style="display: flex; gap: 0.375rem; flex-wrap: wrap;">
+                        <RadzenButton Text="Square crop" Icon="crop_square" ButtonStyle="ButtonStyle.Light"
+                                      Size="ButtonSize.Small" Click="@(() => ApplyPreset(1024, 1024, FitMode.Cover))" />
+                        <RadzenButton Text="Square with padding" Icon="fit_screen" ButtonStyle="ButtonStyle.Light"
+                                      Size="ButtonSize.Small" Click="@(() => ApplyPreset(1024, 1024, FitMode.Pad))" />
+                        <RadzenButton Text="Reset" Icon="restart_alt" ButtonStyle="ButtonStyle.Light"
+                                      Size="ButtonSize.Small" Click="@ResetResize" />
+                    </div>
+                </div>
                 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.5rem; margin-bottom: 0.75rem;">
                     <div style="display: flex; flex-direction: column; gap: 0.25rem;">
                         <label style="font-size: 0.6875rem; font-weight: 500; color: #6b7280; text-transform: uppercase; letter-spacing: 0.03em;">Width</label>
@@ -148,6 +163,11 @@
                         <RadzenNumeric TValue="int?" @bind-Value="_urlHeight" Min="1" Max="4096" Placeholder="auto" Style="width: 100%;" />
                     </div>
                     <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+                        <label style="font-size: 0.6875rem; font-weight: 500; color: #6b7280; text-transform: uppercase; letter-spacing: 0.03em;">Fit</label>
+                        <RadzenDropDown TValue="FitMode" @bind-Value="_urlFit" Style="width: 100%;"
+                                        Data="@_fitOptions" TextProperty="Text" ValueProperty="Value" />
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 0.25rem;">
                         <label style="font-size: 0.6875rem; font-weight: 500; color: #6b7280; text-transform: uppercase; letter-spacing: 0.03em;">Quality</label>
                         <RadzenNumeric TValue="int?" @bind-Value="_urlQuality" Min="1" Max="100" Placeholder="85" Style="width: 100%;" />
                     </div>
@@ -155,6 +175,21 @@
                         <label style="font-size: 0.6875rem; font-weight: 500; color: #6b7280; text-transform: uppercase; letter-spacing: 0.03em;">Format</label>
                         <RadzenDropDown TValue="string" @bind-Value="_urlFormat" Style="width: 100%;"
                                         Data="@_formatOptions" TextProperty="Text" ValueProperty="Value" />
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: minmax(180px, 0.8fr) minmax(0, 1.2fr); gap: 0.875rem; align-items: start; margin-bottom: 0.75rem;">
+                    <div style="min-height: 220px; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 1px solid #e2e8f0; border-radius: 0.625rem; background: repeating-conic-gradient(#f8fafc 0% 25%, #eef2f7 0% 50%) 50% / 20px 20px;">
+                        <img src="@GeneratedUrl" alt="Transformation preview"
+                             style="display: block; max-width: 100%; max-height: 320px; object-fit: contain;" />
+                    </div>
+                    <div style="font-size: 0.8125rem; color: #64748b; line-height: 1.55; padding-top: 0.25rem;">
+                        <strong style="display: block; color: #334155; margin-bottom: 0.375rem;">
+                            @_fitDescription
+                        </strong>
+                        <span>
+                            The original stays unchanged. Every adjustment creates a reusable delivery
+                            URL, and the generated variant is cached like any other Pixault transform.
+                        </span>
                     </div>
                 </div>
                 <div style="display: flex; align-items: center; gap: 0.5rem; background: #f9fafb; border-radius: 0.5rem; padding: 0.5rem 0.75rem; min-width: 0;">

@@ -1,5 +1,12 @@
 # Pixault.Blazor — Release Notes
 
+## 1.9.0 — 2026-12-17
+- `PixaultImageDetail` now includes a live, non-destructive resize and crop workspace.
+- One-click **Square crop** and **Square with padding** presets make 1:1 output
+  straightforward, with a mode selector for cover, contain, pad, and fill.
+- The generated preview and copyable delivery URL update as dimensions, quality, fit,
+  and format change. The original asset remains untouched.
+
 ## 1.8.0 — 2026-09-29
 - `PixaultGallery` gains `AllowBulkActions` (default true, so existing galleries are unchanged).
   Set it false when the gallery is a picker. The per-card tick boxes drive bulk Move/Delete and
